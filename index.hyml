@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xlsx — merge</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+min-height: 100vh;
+background: #f8f7f4;
+font-family: ‘DM Mono’, ‘Courier New’, monospace;
+color: #1a1a1a;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 48px 24px;
+}
+
+.container { width: 100%; max-width: 720px; }
+
+header {
+border-bottom: 2px solid #1a1a1a;
+padding-bottom: 20px;
+margin-bottom: 40px;
+}
+header h1 { font-size: 28px; letter-spacing: -0.03em; }
+header p  { font-size: 12px; color: #888; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.card {
+background: #fff;
+border: 1.5px solid #e2e2de;
+border-radius: 4px;
+padding: 28px;
+margin-bottom: 16px;
+}
+
+.card-label {
+font-size: 11px;
+font-weight: 700;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: #888;
+display: block;
+margin-bottom: 12px;
+}
+
+#drop-zone {
+border: 2px dashed #ccc;
+border-radius: 4px;
+padding: 32px 24px;
+text-align: center;
+background: #fafaf8;
+cursor: pointer;
+transition: all 0.15s;
+}
+#drop-zone.over {
+border-color: #16a34a;
+background: #f0fdf4;
+}
+#drop-zone p { font-size: 14px; color: #555; }
+#drop-zone span { font-size: 12px; color: #aaa; display: block; margin-top: 6px; }
+
+#file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+
+.file-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 14px;
+background: #f8f7f4;
+border: 1px solid #e2e2de;
+border-radius: 3px;
+font-size: 13px;
+}
+.file-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.file-num  { font-size: 11px; color: #ccc; min-width: 22px; }
+.file-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+.file-size { font-size: 11px; color: #aaa; white-space: nowrap; }
+.file-actions { display: flex; gap: 2px; align-items: center; }
+.file-actions button {
+background: none; border: none; cursor: pointer;
+color: #bbb; font-size: 15px; font-family: inherit;
+padding: 2px 5px; transition: color 0.1s; line-height: 1;
+}
+.file-actions button:hover { color: #1a1a1a; }
+.file-actions .del:hover { color: #e11d48; }
+
+.modes { display: flex; gap: 12px; flex-wrap: wrap; }
+.mode-btn {
+padding: 8px 18px;
+font-size: 12px;
+font-family: inherit;
+font-weight: 700;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+border: 1.5px solid #e2e2de;
+border-radius: 3px;
+background: #fff;
+color: #555;
+cursor: pointer;
+transition: all 0.12s;
+}
+.mode-btn.active {
+border-color: #1a1a1a;
+background: #1a1a1a;
+color: #fff;
+}
+.mode-desc { font-size: 12px; color: #999; margin-top: 12px; }
+
+#merge-btn {
+width: 100%;
+padding: 16px;
+background: #e2e2de;
+color: #aaa;
+border: none;
+border-radius: 4px;
+font-size: 13px;
+font-family: inherit;
+font-weight: 700;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+cursor: not-allowed;
+transition: background 0.15s, color 0.15s;
+margin-top: 4px;
+}
+#merge-btn.ready {
+background: #16a34a;
+color: #fff;
+cursor: pointer;
+}
+#merge-btn.ready:hover { background: #15803d; }
+
+#status {
+display: none;
+margin-top: 14px;
+padding: 12px 16px;
+border-radius: 3px;
+font-size: 13px;
+}
+#status.ok    { display: block; background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+#status.error { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+</style>
+
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>xlsx — merge</h1>
+    <p>Fusionnez vos fichiers Excel en un clic</p>
+  </header>
+
+  <!-- Drop zone -->
+
+  <div class="card">
+    <span class="card-label">Fichiers</span>
+    <div id="drop-zone">
+      <p>Déposer les fichiers ici</p>
+      <span>.xlsx · .xls · .csv — cliquez ou glissez</span>
+      <input id="file-input" type="file" accept=".xlsx,.xls,.csv" multiple style="display:none">
+    </div>
+    <div id="file-list"></div>
+  </div>
+
+  <!-- Mode -->
+
+  <div class="card">
+    <span class="card-label">Mode de fusion</span>
+    <div class="modes">
+      <button class="mode-btn active" data-mode="sheets">Sheets séparés</button>
+      <button class="mode-btn" data-mode="stack">Empilés</button>
+    </div>
+    <p class="mode-desc" id="mode-desc">
+      Chaque feuille de chaque fichier devient un onglet séparé dans le fichier final.
+    </p>
+  </div>
+
+  <!-- Action -->
+
+<button id="merge-btn">Ajouter au moins 2 fichiers</button>
+
+  <div id="status"></div>
+</div>
+
+<script>
+  const dropZone   = document.getElementById('drop-zone');
+  const fileInput  = document.getElementById('file-input');
+  const fileList   = document.getElementById('file-list');
+  const mergeBtn   = document.getElementById('merge-btn');
+  const statusEl   = document.getElementById('status');
+  const modeDesc   = document.getElementById('mode-desc');
+
+  let files = [];
+  let mode  = 'sheets';
+
+  const DESCRIPTIONS = {
+    sheets: 'Chaque feuille de chaque fichier devient un onglet séparé dans le fichier final.',
+    stack:  'Toutes les données sont empilées dans une seule feuille. Les en-têtes du premier fichier sont conservées.'
+  };
+
+  // --- Mode buttons ---
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      mode = btn.dataset.mode;
+      modeDesc.textContent = DESCRIPTIONS[mode];
+    });
+  });
+
+  // --- Drop zone ---
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('over');
+    addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
+
+  function addFiles(incoming) {
+    const valid = [...incoming].filter(f => /\.(xlsx|xls|csv)$/i.test(f.name));
+    const names = new Set(files.map(f => f.name));
+    valid.forEach(f => { if (!names.has(f.name)) files.push(f); });
+    render();
+  }
+
+  function formatSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  }
+
+  function render() {
+    fileList.innerHTML = '';
+    files.forEach((f, i) => {
+      const row = document.createElement('div');
+      row.className = 'file-row';
+      row.innerHTML = `
+        <div class="file-left">
+          <span class="file-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="file-name" title="${f.name}">${f.name}</span>
+          <span class="file-size">${formatSize(f.size)}</span>
+        </div>
+        <div class="file-actions">
+          <button onclick="move(${i}, -1)" title="Monter">↑</button>
+          <button onclick="move(${i},  1)" title="Descendre">↓</button>
+          <button class="del" onclick="remove(${i})" title="Supprimer">×</button>
+        </div>`;
+      fileList.appendChild(row);
+    });
+
+    if (files.length >= 2) {
+      mergeBtn.classList.add('ready');
+      mergeBtn.textContent = `Fusionner ${files.length} fichiers →`;
+    } else {
+      mergeBtn.classList.remove('ready');
+      mergeBtn.textContent = 'Ajouter au moins 2 fichiers';
+    }
+    statusEl.className = '';
+    statusEl.textContent = '';
+  }
+
+  window.remove = (i) => { files.splice(i, 1); render(); };
+  window.move   = (i, dir) => {
+    const j = i + dir;
+    if (j < 0 || j >= files.length) return;
+    [files[i], files[j]] = [files[j], files[i]];
+    render();
+  };
+
+  // --- Merge ---
+  mergeBtn.addEventListener('click', async () => {
+    if (files.length < 2) return;
+    setStatus('', '');
+    try {
+      const outWb = XLSX.utils.book_new();
+
+      if (mode === 'sheets') {
+        const nameCount = {};
+        for (const file of files) {
+          const buf = await file.arrayBuffer();
+          const wb  = XLSX.read(buf, { type: 'array' });
+          for (const sheetName of wb.SheetNames) {
+            const base = `${file.name.replace(/\.[^.]+$/, '')}_${sheetName}`.slice(0, 28);
+            nameCount[base] = (nameCount[base] || 0) + 1;
+            const unique = nameCount[base] > 1 ? `${base}_${nameCount[base]}` : base;
+            XLSX.utils.book_append_sheet(outWb, wb.Sheets[sheetName], unique.slice(0, 31));
+          }
+        }
+      } else {
+        let rows = [], headers = null;
+        for (const file of files) {
+          const buf = await file.arrayBuffer();
+          const wb  = XLSX.read(buf, { type: 'array' });
+          for (const sheetName of wb.SheetNames) {
+            const data = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1 });
+            if (!data.length) continue;
+            if (!headers) { headers = data[0]; rows.push(data[0]); }
+            rows = rows.concat(data.slice(1));
+          }
+        }
+        XLSX.utils.book_append_sheet(outWb, XLSX.utils.aoa_to_sheet(rows), 'Fusion');
+      }
+
+      XLSX.writeFile(outWb, 'fusion.xlsx');
+      setStatus('ok', `✓ fusion.xlsx téléchargé — ${files.length} fichiers fusionnés`);
+    } catch (err) {
+      setStatus('error', 'Erreur : ' + err.message);
+    }
+  });
+
+  function setStatus(type, msg) {
+    statusEl.className = type;
+    statusEl.textContent = msg;
+  }
+</script>
+
+</body>
+</html>
