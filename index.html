@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>xlsx — merge</title>
+<title>xlsx - fusion</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;700&display=swap');
@@ -13,9 +13,9 @@
 
 body {
 min-height: 100vh;
-background: #f8f7f4;
-font-family: ‘DM Mono’, ‘Courier New’, monospace;
-color: #1a1a1a;
+background: #000;
+font-family: 'DM Mono', 'Courier New', monospace;
+color: #fff;
 display: flex;
 flex-direction: column;
 align-items: center;
@@ -25,15 +25,15 @@ padding: 48px 24px;
 .container { width: 100%; max-width: 720px; }
 
 header {
-border-bottom: 2px solid #1a1a1a;
+border-bottom: 2px solid #fff;
 padding-bottom: 20px;
 margin-bottom: 40px;
 }
 header h1 { font-size: 28px; letter-spacing: -0.03em; }
-header p  { font-size: 12px; color: #888; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+header p  { font-size: 12px; color: #fff; margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
 
 .card {
-background: #fff;
+background: #000;
 border: 1.5px solid #e2e2de;
 border-radius: 4px;
 padding: 28px;
@@ -45,7 +45,7 @@ font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.1em;
 text-transform: uppercase;
-color: #888;
+color: #fff;
 display: block;
 margin-bottom: 12px;
 }
@@ -55,16 +55,16 @@ border: 2px dashed #ccc;
 border-radius: 4px;
 padding: 32px 24px;
 text-align: center;
-background: #fafaf8;
+background: #000;
 cursor: pointer;
 transition: all 0.15s;
 }
 #drop-zone.over {
 border-color: #16a34a;
-background: #f0fdf4;
+background: #052e16;
 }
-#drop-zone p { font-size: 14px; color: #555; }
-#drop-zone span { font-size: 12px; color: #aaa; display: block; margin-top: 6px; }
+#drop-zone p { font-size: 14px; color: #fff; }
+#drop-zone span { font-size: 12px; color: #fff; display: block; margin-top: 6px; }
 
 #file-list { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
 
@@ -73,22 +73,22 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 10px 14px;
-background: #f8f7f4;
+background: #000;
 border: 1px solid #e2e2de;
 border-radius: 3px;
 font-size: 13px;
 }
 .file-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-.file-num  { font-size: 11px; color: #ccc; min-width: 22px; }
+.file-num  { font-size: 11px; color: #fff; min-width: 22px; }
 .file-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
-.file-size { font-size: 11px; color: #aaa; white-space: nowrap; }
+.file-size { font-size: 11px; color: #fff; white-space: nowrap; }
 .file-actions { display: flex; gap: 2px; align-items: center; }
 .file-actions button {
 background: none; border: none; cursor: pointer;
 color: #bbb; font-size: 15px; font-family: inherit;
 padding: 2px 5px; transition: color 0.1s; line-height: 1;
 }
-.file-actions button:hover { color: #1a1a1a; }
+.file-actions button:hover { color: #fff; }
 .file-actions .del:hover { color: #e11d48; }
 
 .modes { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -101,17 +101,17 @@ letter-spacing: 0.06em;
 text-transform: uppercase;
 border: 1.5px solid #e2e2de;
 border-radius: 3px;
-background: #fff;
-color: #555;
+background: #000;
+color: #fff;
 cursor: pointer;
 transition: all 0.12s;
 }
 .mode-btn.active {
-border-color: #1a1a1a;
+border-color: #fff;
 background: #1a1a1a;
 color: #fff;
 }
-.mode-desc { font-size: 12px; color: #999; margin-top: 12px; }
+.mode-desc { font-size: 12px; color: #fff; margin-top: 12px; }
 
 #merge-btn {
 width: 100%;
@@ -152,7 +152,7 @@ font-size: 13px;
 
 <div class="container">
   <header>
-    <h1>xlsx — merge</h1>
+    <h1>xlsx - merge</h1>
     <p>Fusionnez vos fichiers Excel en un clic</p>
   </header>
 
@@ -162,7 +162,7 @@ font-size: 13px;
     <span class="card-label">Fichiers</span>
     <div id="drop-zone">
       <p>Déposer les fichiers ici</p>
-      <span>.xlsx · .xls · .csv — cliquez ou glissez</span>
+      <span>.xlsx · .xls · .csv - cliquez ou glissez</span>
       <input id="file-input" type="file" accept=".xlsx,.xls,.csv" multiple style="display:none">
     </div>
     <div id="file-list"></div>
@@ -311,7 +311,7 @@ font-size: 13px;
       }
 
       XLSX.writeFile(outWb, 'fusion.xlsx');
-      setStatus('ok', `✓ fusion.xlsx téléchargé — ${files.length} fichiers fusionnés`);
+      setStatus('ok', `✓ fusion.xlsx téléchargé - ${files.length} fichiers fusionnés`);
     } catch (err) {
       setStatus('error', 'Erreur : ' + err.message);
     }
